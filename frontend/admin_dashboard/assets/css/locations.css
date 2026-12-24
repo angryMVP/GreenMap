@@ -1,0 +1,219 @@
+/* Location Search Form */
+.search-form {
+    background: #fff;
+    border-radius: 8px;
+    padding: 1.25rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+
+.search-form .form-label {
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+}
+
+/* Review & Report Cards */
+.card.review-card,
+.card.report-card {
+    max-width: 600px;
+    margin: 1.5rem auto;
+    border-radius: 8px;
+    border: 1px solid #e8eef7;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    overflow: hidden;
+}
+
+.card-header.bg-success {
+    background: #4CAF50 !important;
+    color: #fff !important;
+    font-weight: 600;
+    font-size: 1rem;
+    letter-spacing: 0.3px;
+    border: none;
+    padding: 1rem 1.5rem;
+}
+
+.card-header.bg-danger {
+    background: #e53935 !important;
+    color: #fff !important;
+    font-weight: 600;
+    font-size: 1rem;
+    letter-spacing: 0.3px;
+    border: none;
+    padding: 1rem 1.5rem;
+}
+
+.card-body {
+    padding: 1.5rem 2rem;
+}
+
+.card-body form label {
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+}
+
+.card-body form .form-control,
+.card-body form .form-select {
+    border: 1px solid #e0e0e0;
+    border-radius: 6px;
+    padding: 0.625rem 0.875rem;
+    font-size: 0.95rem;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card-body form .form-control:focus,
+.card-body form .form-select:focus {
+    border-color: #4CAF50;
+    box-shadow: 0 0 0 0.2rem rgba(76,175,80,0.1);
+}
+
+.card-body form textarea.form-control {
+    resize: vertical;
+    min-height: 100px;
+}
+
+.card-body form .btn {
+    font-weight: 600;
+    padding: 0.625rem 1.5rem;
+    border-radius: 6px;
+    transition: all 0.2s ease;
+    min-width: 120px;
+}
+
+.card-body form .btn-success {
+    background: #4CAF50;
+    border-color: #4CAF50;
+    color: #fff;
+}
+
+.card-body form .btn-success:hover {
+    background: #388E3C;
+    border-color: #388E3C;
+    box-shadow: 0 2px 8px rgba(76,175,80,0.2);
+}
+
+.card-body form .btn-danger {
+    background: #e53935;
+    border-color: #e53935;
+    color: #fff;
+}
+
+.card-body form .btn-danger:hover {
+    background: #c62828;
+    border-color: #c62828;
+    box-shadow: 0 2px 8px rgba(229,57,53,0.2);
+}
+
+/* Location Table */
+.table-responsive {
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.location-table tbody tr:hover {
+    background-color: #f9fff9;
+}
+
+/* Badge styling in location table */
+.badge {
+    padding: 0.5rem 0.875rem;
+    font-weight: 600;
+    font-size: 0.85rem;
+    border-radius: 6px;
+}
+
+.badge.location-status {
+    display: inline-block;
+}
+
+/* Modal styling */
+.modal-content {
+    border: none;
+    border-radius: 8px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+}
+
+.modal-header {
+    background: #f8f9fa;
+    border: none;
+    padding: 1.25rem;
+}
+
+.modal-body {
+    padding: 1.5rem;
+}
+
+.modal-footer {
+    background: #f8f9fa;
+    border-top: 1px solid #e0e0e0;
+    padding: 1rem 1.25rem;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .search-form {
+        padding: 1rem;
+    }
+
+    .card.review-card,
+    .card.report-card {
+        max-width: 100%;
+        margin: 1rem;
+    }
+
+    .card-body {
+        padding: 1.25rem 1.5rem;
+    }
+
+    .card-body form .btn-success,
+    .card-body form .btn-danger {
+        width: 100%;
+        margin-bottom: 0.5rem;
+    }
+
+    .table {
+        font-size: 0.85rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .search-form {
+        padding: 0.75rem;
+        margin-bottom: 1rem;
+    }
+
+    .card.review-card,
+    .card.report-card {
+        max-width: calc(100vw - 1rem);
+        margin: 0.75rem 0.5rem;
+    }
+
+    .card-body {
+        padding: 1rem 1.25rem;
+    }
+
+    .card-body form label {
+        font-size: 0.85rem;
+    }
+
+    .card-body form .form-control,
+    .card-body form .form-select {
+        font-size: 0.9rem;
+        padding: 0.5rem 0.75rem;
+    }
+
+    .card-body form .btn {
+        font-size: 0.85rem;
+        padding: 0.5rem 1rem;
+        min-width: 100px;
+    }
+
+    .badge {
+        font-size: 0.75rem;
+        padding: 0.35rem 0.5rem;
+    }
+}

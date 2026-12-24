@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý Tài khoản - Green Map Admin</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/users.css">
+</head>
+<body>
+    <div id="sidebar"></div>
+    <div class="main-content">
+        <div id="header"></div>
+        <div class="container-fluid mt-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0"><i class="bi bi-people-fill"></i> Danh sách Tài khoản</h5>
+            </div>
+            
+            <!-- Search Form -->
+            <div class="search-form">
+                <div class="row g-3">
+                    <div class="col-12 col-md-6 col-lg-2">
+                        <label for="searchUserName" class="form-label">Tên</label>
+                        <input type="text" class="form-control" id="searchUserName" placeholder="Tìm theo tên">
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-2">
+                        <label for="searchUserEmail" class="form-label">Email</label>
+                        <input type="text" class="form-control" id="searchUserEmail" placeholder="Tìm theo email">
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-2">
+                        <label for="searchUserRole" class="form-label">Vai trò</label>
+                        <select class="form-select" id="searchUserRole">
+                            <option value="">Tất cả vai trò</option>
+                            <option value="User">User</option>
+                            <option value="Volunteer">Volunteer</option>
+                            <option value="Moderator">Moderator</option>
+                            <option value="Organization">Organization</option>
+                            <option value="Admin">Admin</option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-2">
+                        <label for="searchUserStatus" class="form-label">Trạng thái</label>
+                        <select class="form-select" id="searchUserStatus">
+                            <option value="">Tất cả trạng thái</option>
+                            <option value="Hoạt động">Hoạt động</option>
+                            <option value="Bị khóa">Bị khóa</option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-2">
+                        <label for="searchUserDateFrom" class="form-label">Từ ngày</label>
+                        <input type="date" class="form-control" id="searchUserDateFrom">
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-2">
+                        <label for="searchUserDateTo" class="form-label">Đến ngày</label>
+                        <input type="date" class="form-control" id="searchUserDateTo">
+                    </div>
+                </div>
+                <div class="row g-2 mt-2">
+                    <div class="col-12 col-sm-6 col-md-auto">
+                        <button class="btn btn-primary w-100" id="btnSearchUser">
+                            <i class="bi bi-search"></i> Tìm kiếm
+                        </button>
+                    </div>
+                    <div class="col-12 col-sm-6 col-md-auto">
+                        <button class="btn btn-outline-secondary w-100" id="btnReloadUser">
+                            <i class="bi bi-arrow-clockwise"></i> Làm mới
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Alert container -->
+            <div id="alertContainer" class="mb-3"></div>
+            
+            <!-- Table -->
+            <div class="table-responsive">
+                <table class="table table-bordered align-middle" id="usersTable">
+                    <thead class="table-success">
+                        <tr>
+                            <th style="width: 5%;">#</th>
+                            <th style="width: 15%;">Tên</th>
+                            <th style="width: 20%;">Email</th>
+                            <th style="width: 12%;">Số điện thoại</th>
+                            <th style="width: 15%;">Vai trò</th>
+                            <th style="width: 10%;">Trạng thái</th>
+                            <th style="width: 13%;">Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Dữ liệu sẽ được render bằng JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <!-- Modal Phân quyền -->
+    <div class="modal fade" id="roleModal" tabindex="-1" aria-labelledby="roleModalLabel" aria-hidden="true">
+      <div class="modal-dialog">
+        <form class="modal-content" id="roleForm">
+          <div class="modal-header">
+            <h5 class="modal-title" id="roleModalLabel">Phân quyền tài khoản</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+          </div>
+          <div class="modal-body">
+            <div class="mb-3">
+                <label for="userRole" class="form-label">Vai trò</label>
+                <select class="form-select" id="userRole" name="role">
+                    <option value="User">User</option>
+                    <option value="Volunteer">Volunteer</option>
+                    <option value="Moderator">Moderator</option>
+                    <option value="Organization">Organization</option>
+                    <option value="Admin">Admin</option>
+                </select>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+            <button type="submit" class="btn btn-success">Lưu</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <!-- Modal Lịch sử hoạt động -->
+    <div class="modal fade" id="historyModal" tabindex="-1" aria-labelledby="historyModalLabel" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="historyModalLabel">Lịch sử hoạt động</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+          </div>
+          <div class="modal-body" id="historyContent">
+            <!-- Lịch sử sẽ được render bằng JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Modal xác nhận xóa -->
+<div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-labelledby="confirmDeleteLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="confirmDeleteLabel">Xác nhận xóa</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+      </div>
+      <div class="modal-body">
+        Bạn có chắc chắn muốn xóa tài khoản này không?
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+        <button type="button" class="btn btn-danger" id="btnConfirmDelete">Xóa</button>
+      </div>
+    </div>
+  </div>
+</div>
+    <!-- Modal thông báo -->
+    <div class="modal fade" id="alertModal" tabindex="-1" aria-labelledby="alertModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="alertModalLabel">Thông báo</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+          </div>
+          <div class="modal-body" id="alertModalBody">
+            <!-- Nội dung thông báo sẽ được JS chèn vào -->
+          </div>
+        </div>
+      </div>
+    </div>
+    <script src="assets/js/main.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/js/users.js"></script>
+</body>
+</html>

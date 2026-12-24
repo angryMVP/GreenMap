@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Xác thực OTP - Green Map</title>
+    <link rel="stylesheet" href="dangki.css?v=1">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .otp-container {
+            max-width: 650px; /* 500px * 1.3 */
+            margin: 0 auto;
+            padding: 52px 39px; /* 40px * 1.3, 30px * 1.3 */
+        }
+
+        .otp-header {
+            text-align: center;
+            margin-bottom: 39px; /* 30px * 1.3 */
+        }
+
+        .otp-header h2 {
+            color: #2d3748;
+            font-size: 36px; /* 28px * 1.3 */
+            margin-bottom: 13px; /* 10px * 1.3 */
+        }
+
+        .otp-header p {
+            color: #718096;
+            font-size: 20px; /* 15px * 1.3 */
+            line-height: 1.6;
+        }
+
+        .otp-email {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .otp-input-group {
+            display: flex;
+            justify-content: center;
+            gap: 10px; /* 16px * 0.8 (giảm 20%) để các ô gần nhau hơn */
+            margin: 39px 0; /* 30px * 1.3 */
+        }
+
+        .otp-digit {
+            width: 62px; /* 78px * 0.8 (giảm 20%) */
+            height: 73px; /* 91px * 0.8 */
+            font-size: 34px; /* 42px * 0.8 */
+            font-weight: 700;
+            text-align: center;
+            border: 2px solid #e2e8f0;
+            border-radius: 13px; /* 16px * 0.8 */
+            outline: none;
+            transition: all 0.3s ease;
+            color: #2d3748;
+            background: white;
+        }
+
+        .otp-digit:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .otp-digit.filled {
+            border-color: #667eea;
+            background: #f7fafc;
+        }
+
+        .otp-digit.error {
+            border-color: #f56565;
+            animation: shake 0.5s;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .otp-timer {
+            text-align: center;
+            margin: 26px 0; /* 20px * 1.3 */
+            font-size: 18px; /* 14px * 1.3 */
+            color: #718096;
+        }
+
+        .otp-timer.warning {
+            color: #f56565;
+            font-weight: 600;
+        }
+
+        .resend-section {
+            text-align: center;
+            margin: 33px 0; /* 25px * 1.3 */
+            font-size: 18px; /* Tăng font chữ "Không nhận được?" */
+        }
+
+        .resend-btn {
+            background: none;
+            border: none;
+            color: #667eea;
+            font-size: 18px; /* 14px * 1.3 */
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: underline;
+            transition: color 0.3s;
+        }
+
+        .resend-btn:hover:not(:disabled) {
+            color: #5568d3;
+        }
+
+        .resend-btn:disabled {
+            color: #cbd5e0;
+            cursor: not-allowed;
+            text-decoration: none;
+        }
+
+        .verify-btn {
+            width: 100%;
+            padding: 21px; /* 16px * 1.3 */
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 16px; /* 12px * 1.3 */
+            font-size: 21px; /* 16px * 1.3 */
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 26px; /* 20px * 1.3 */
+        }
+
+        .verify-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .verify-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .back-link {
+            text-align: center;
+            margin-top: 26px; /* 20px * 1.3 */
+        }
+
+        .back-link a {
+            color: #718096;
+            text-decoration: none;
+            font-size: 18px; /* 14px * 1.3 */
+        }
+
+        .back-link a:hover {
+            color: #667eea;
+        }
+
+        .info-box {
+            background: #edf2f7;
+            border-left: 5px solid #667eea; /* 4px * 1.3 */
+            padding: 20px; /* 15px * 1.3 */
+            border-radius: 10px; /* 8px * 1.3 */
+            margin: 26px 0; /* 20px * 1.3 */
+            font-size: 18px; /* 14px * 1.3 */
+            color: #4a5568;
+        }
+
+        .success-icon {
+            text-align: center;
+            font-size: 64px;
+            margin: 20px 0;
+            animation: scaleIn 0.5s;
+        }
+
+        @keyframes scaleIn {
+            from {
+                transform: scale(0);
+            }
+            to {
+                transform: scale(1);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="green-circle">
+            <div class="login-form">
+                <div class="otp-container">
+                    <div class="otp-header">
+                        <h2>📧 Xác thực Email</h2>
+                        <p>
+                            Chúng tôi đã gửi mã OTP gồm 6 chữ số đến<br>
+                            <span class="otp-email" id="display-email"></span>
+                        </p>
+                    </div>
+
+                    <div id="form-messages" class="form-messages" style="display: none;"></div>
+
+                    <div class="info-box">
+                        💡 <strong>Lưu ý:</strong> Vui lòng kiểm tra cả hộp thư Spam/Junk nếu không thấy email.
+                    </div>
+
+                    <form id="otpForm">
+                        <div class="otp-input-group">
+                            <input type="text" class="otp-digit" maxlength="1" data-index="0" autocomplete="off">
+                            <input type="text" class="otp-digit" maxlength="1" data-index="1" autocomplete="off">
+                            <input type="text" class="otp-digit" maxlength="1" data-index="2" autocomplete="off">
+                            <input type="text" class="otp-digit" maxlength="1" data-index="3" autocomplete="off">
+                            <input type="text" class="otp-digit" maxlength="1" data-index="4" autocomplete="off">
+                            <input type="text" class="otp-digit" maxlength="1" data-index="5" autocomplete="off">
+                        </div>
+
+                        <div class="otp-timer" id="otp-timer">
+                            Mã OTP có hiệu lực trong <strong id="timer-countdown">5:00</strong>
+                        </div>
+
+                        <div class="resend-section">
+                            <span>Không nhận được mã? </span>
+                            <button type="button" class="resend-btn" id="resend-btn">Gửi lại</button>
+                        </div>
+
+                        <button type="submit" class="verify-btn" id="verify-btn">
+                            Xác thực và Đăng ký
+                        </button>
+                    </form>
+
+                    <div class="back-link">
+                        <a href="javascript:history.back()">← Quay lại đăng ký</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="xac-thuc-otp.js"></script>
+</body>
+</html>
+

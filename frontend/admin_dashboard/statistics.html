@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Thống kê - Green Map Admin</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div id="sidebar"></div>
+    <div class="main-content">
+        <div id="header"></div>
+        <div class="container-fluid mt-4">
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <label for="filterTime" class="form-label">Thời gian</label>
+                    <select class="form-select" id="filterTime">
+                        <option value="7">7 ngày qua</option>
+                        <option value="30">30 ngày qua</option>
+                        <option value="365">1 năm qua</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="filterArea" class="form-label">Khu vực</label>
+                    <select class="form-select" id="filterArea">
+                        <option value="all">Tất cả</option>
+                        <option value="Q1">Quận 1</option>
+                        <option value="Q2">Quận 2</option>
+                        <option value="Q3">Quận 3</option>
+                    </select>
+                </div>
+            </div>
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="card p-3">
+                        <h6 class="mb-3 text-center">Số lượng người dùng</h6>
+                        <canvas id="userStatChart"></canvas>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card p-3">
+                        <h6 class="mb-3 text-center">Số lượng bài viết</h6>
+                        <canvas id="postStatChart"></canvas>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card p-3">
+                        <h6 class="mb-3 text-center">Số lượng báo cáo vi phạm</h6>
+                        <canvas id="reportStatChart"></canvas>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card p-3">
+                        <h6 class="mb-3 text-center">Số lượng địa điểm xanh</h6>
+                        <canvas id="locationStatChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Modal thông báo đăng xuất thành công -->
+<div class="modal fade" id="alertModal" tabindex="-1" aria-labelledby="alertModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="alertModalLabel">Thông báo</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+      </div>
+      <div class="modal-body" id="alertModalBody">
+        <!-- Nội dung thông báo sẽ được JS chèn vào -->
+      </div>
+    </div>
+  </div>
+</div>
+    <script src="assets/js/main.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/js/statistics.js"></script>
+</body>
+</html>

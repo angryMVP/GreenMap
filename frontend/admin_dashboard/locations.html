@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý Địa điểm Xanh - Green Map Admin</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/locations.css">
+</head>
+<body>
+    <div id="sidebar"></div>
+    <div class="main-content">
+        <div id="header"></div>
+        <div class="container-fluid mt-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0"><i class="bi bi-geo-alt-fill"></i> Danh sách Địa điểm Xanh</h5>
+                <button class="btn btn-success" id="btnAddLocation">
+                    <i class="bi bi-plus-circle"></i> Thêm mới
+                </button>
+            </div>
+            
+            <!-- Search Form -->
+            <div class="search-form">
+                <div class="row g-3">
+                    <div class="col-12 col-md-6 col-lg-3">
+                        <label for="searchLocationName" class="form-label">Tên địa điểm</label>
+                        <input type="text" class="form-control" id="searchLocationName" placeholder="Tìm theo tên">
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-3">
+                        <label for="searchLocationAddress" class="form-label">Địa chỉ</label>
+                        <input type="text" class="form-control" id="searchLocationAddress" placeholder="Tìm theo địa chỉ">
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-3">
+                        <label for="searchLocationStatus" class="form-label">Trạng thái</label>
+                        <select class="form-select" id="searchLocationStatus">
+                            <option value="">Tất cả trạng thái</option>
+                            <option value="Hoạt động">Hoạt động</option>
+                            <option value="Tạm dừng">Tạm dừng</option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-3 d-flex flex-column justify-content-end gap-2">
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-primary flex-grow-1" id="btnSearchLocation">
+                                <i class="bi bi-search"></i> Tìm kiếm
+                            </button>
+                            <button class="btn btn-outline-secondary flex-grow-1" id="btnReloadLocation">
+                                <i class="bi bi-arrow-clockwise"></i> Làm mới
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Alert container -->
+            <div id="alertContainer" class="mb-3"></div>
+            
+            <!-- Table -->
+            <div class="table-responsive">
+                <table class="table table-bordered align-middle location-table" id="locationsTable">
+                    <thead class="table-success">
+                        <tr>
+                            <th style="width: 5%;">#</th>
+                            <th style="width: 20%;">Tên địa điểm</th>
+                            <th style="width: 25%;">Địa chỉ</th>
+                            <th style="width: 10%;">Trạng thái</th>
+                            <th style="width: 15%;">Người tạo</th>
+                            <th style="width: 12%;">Ngày tạo</th>
+                            <th style="width: 13%;">Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Dữ liệu sẽ được render bằng JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <!-- Modal Thêm/Sửa/Xem chi tiết -->
+    <div class="modal fade" id="locationModal" tabindex="-1" aria-labelledby="locationModalLabel" aria-hidden="true">
+      <div class="modal-dialog">
+        <form class="modal-content" id="locationForm">
+          <div class="modal-header">
+            <h5 class="modal-title" id="locationModalLabel">Thêm địa điểm xanh</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+          </div>
+          <div class="modal-body">
+            <div class="mb-3">
+                <label for="locationName" class="form-label">Tên địa điểm</label>
+                <input type="text" class="form-control" id="locationName" name="name" required>
+            </div>
+            <div class="mb-3">
+                <label for="locationAddress" class="form-label">Địa chỉ</label>
+                <input type="text" class="form-control" id="locationAddress" name="address" required>
+            </div>
+            <div class="mb-3">
+                <label for="locationStatus" class="form-label">Trạng thái</label>
+                <select class="form-select" id="locationStatus" name="status">
+                    <option value="Hoạt động">Hoạt động</option>
+                    <option value="Tạm dừng">Tạm dừng</option>
+                </select>
+            </div>
+            <div class="mb-3">
+                <label for="locationCreator" class="form-label">Người tạo</label>
+                <input type="text" class="form-control" id="locationCreator" name="creator" required>
+            </div>
+            <div class="mb-3">
+                <label for="locationDate" class="form-label">Ngày tạo</label>
+                <input type="date" class="form-control" id="locationDate" name="date" required>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+            <button type="submit" class="btn btn-success" id="saveLocationBtn">Lưu</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <!-- Modal xác nhận xóa -->
+<div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-labelledby="confirmDeleteLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="confirmDeleteLabel">Xác nhận xóa</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+      </div>
+      <div class="modal-body">
+        Bạn có chắc chắn muốn xóa mục này không?
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+        <button type="button" class="btn btn-danger" id="btnConfirmDelete">Xóa</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Modal thông báo đăng xuất thành công -->
+<div class="modal fade" id="alertModal" tabindex="-1" aria-labelledby="alertModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="alertModalLabel">Thông báo</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+      </div>
+      <div class="modal-body" id="alertModalBody">
+        <!-- Nội dung thông báo sẽ được JS chèn vào -->
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Đăng Review -->
+<div class="card review-card mb-4">
+  <div class="card-header bg-success text-white">
+    Đăng đánh giá cho địa điểm
+  </div>
+  <div class="card-body">
+    <form id="reviewForm">
+      <div class="mb-3">
+        <label for="reviewLocationSelect" class="form-label">Chọn địa điểm</label>
+        <select class="form-select" id="reviewLocationSelect" required>
+          <!-- Options sẽ được JS chèn vào -->
+        </select>
+      </div>
+      <div class="mb-3">
+        <label for="reviewContent" class="form-label">Nội dung đánh giá</label>
+        <textarea class="form-control" id="reviewContent" rows="3" required></textarea>
+      </div>
+      <div class="mb-3">
+        <label for="reviewRating" class="form-label">Chấm điểm</label>
+        <select class="form-select" id="reviewRating" required>
+          <option value="">Chọn điểm</option>
+          <option value="5">5 - Rất tốt</option>
+          <option value="4">4 - Tốt</option>
+          <option value="3">3 - Trung bình</option>
+          <option value="2">2 - Kém</option>
+          <option value="1">1 - Rất kém</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-success">Gửi đánh giá</button>
+    </form>
+  </div>
+</div>
+
+    <script src="assets/js/main.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/js/locations.js"></script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Chế độ bảo trì - Green Map Admin</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+</head>
+<body>
+    <div id="sidebar"></div>
+    <div class="main-content">
+        <div id="header"></div>
+        <div class="container-fluid mt-4" style="max-width: 600px;">
+            <div class="card p-4">
+                <h5 class="mb-3">Bật/Tắt chế độ bảo trì hệ thống</h5>
+                <div class="form-check form-switch mb-3">
+                    <input class="form-check-input" type="checkbox" id="maintenanceSwitch">
+                    <label class="form-check-label" for="maintenanceSwitch">Chế độ bảo trì</label>
+                </div>
+                <div class="mb-3">
+                    <label for="maintenanceMessage" class="form-label">Nội dung thông báo bảo trì</label>
+                    <textarea class="form-control" id="maintenanceMessage" rows="3" placeholder="Hệ thống sẽ bảo trì từ ..."></textarea>
+                </div>
+                <button class="btn btn-success" id="saveMaintenanceBtn">Lưu thay đổi</button>
+                <div id="maintenanceAlert" class="alert alert-success mt-3 d-none">Đã lưu thay đổi!</div>
+            </div>
+        </div>
+    </div>
+    <!-- Modal thông báo đăng xuất thành công -->
+<div class="modal fade" id="alertModal" tabindex="-1" aria-labelledby="alertModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="alertModalLabel">Thông báo</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+      </div>
+      <div class="modal-body" id="alertModalBody">
+        <!-- Nội dung thông báo sẽ được JS chèn vào -->
+      </div>
+    </div>
+  </div>
+</div>
+    <script src="assets/js/main.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/js/maintenance.js"></script>
+</body>
+</html>

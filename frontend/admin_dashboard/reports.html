@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Báo cáo Vi phạm - Green Map Admin</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/reports.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+</head>
+<body>
+    <div id="sidebar"></div>
+    <div class="main-content">
+        <div id="header"></div>
+        <div class="container-fluid mt-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0">Danh sách Báo cáo Vi phạm</h5>
+            </div>
+            <!-- Form tìm kiếm -->
+            <div class="row mb-3">
+                <div class="col-md-3 mb-2">
+                    <input type="text" class="form-control" id="searchReporter" placeholder="Tìm theo người báo cáo">
+                </div>
+                <div class="col-md-3 mb-2">
+                    <input type="text" class="form-control" id="searchTarget" placeholder="Tìm theo đối tượng">
+                </div>
+                <div class="col-md-3 mb-2">
+                    <select class="form-select" id="searchReportStatus">
+                        <option value="">Tất cả trạng thái</option>
+                        <option value="Chờ xử lý">Chờ xử lý</option>
+                        <option value="Đã xử lý">Đã xử lý</option>
+                        <option value="Đã xóa đối tượng">Đã xóa đối tượng</option>
+                        <option value="Đã khóa tài khoản">Đã khóa tài khoản</option>
+                    </select>
+                </div>
+                <div class="col-md-3 mb-2 d-flex gap-2">
+                    <button class="btn btn-primary w-100" id="btnSearchReport">Tìm kiếm</button>
+                    <button class="btn btn-outline-secondary w-100" id="btnReloadReport">Làm mới</button>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-bordered align-middle" id="reportsTable">
+                    <thead class="table-success">
+                        <tr>
+                            <th>#</th>
+                            <th>Người báo cáo</th>
+                            <th>Đối tượng</th>
+                            <th>Lý do</th>
+                            <th>Thời gian</th>
+                            <th>Trạng thái</th>
+                            <th>Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Dữ liệu sẽ được render bằng JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <!-- Modal Xem chi tiết -->
+    <div class="modal fade" id="detailModal" tabindex="-1" aria-labelledby="detailModalLabel" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="detailModalLabel">Chi tiết Báo cáo Vi phạm</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+          </div>
+          <div class="modal-body" id="detailContent">
+            <!-- Nội dung sẽ được render bằng JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Modal Xử lý báo cáo -->
+    <div class="modal fade" id="handleModal" tabindex="-1" aria-labelledby="handleModalLabel" aria-hidden="true">
+      <div class="modal-dialog">
+        <form class="modal-content" id="handleForm">
+          <div class="modal-header">
+            <h5 class="modal-title" id="handleModalLabel">Xử lý Báo cáo Vi phạm</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+          </div>
+          <div class="modal-body">
+            <div class="mb-3">
+                <label for="reportStatus" class="form-label">Trạng thái</label>
+                <select class="form-select" id="reportStatus" name="status">
+                    <option value="Chờ xử lý">Chờ xử lý</option>
+                    <option value="Đã xử lý">Đã xử lý</option>
+                    <option value="Đã xóa đối tượng">Đã xóa đối tượng</option>
+                    <option value="Đã khóa tài khoản">Đã khóa tài khoản</option>
+                </select>
+            </div>
+            <div class="mb-3">
+                <label for="handleNote" class="form-label">Ghi chú xử lý</label>
+                <textarea class="form-control" id="handleNote" name="note" rows="2"></textarea>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+            <button type="submit" class="btn btn-success">Lưu</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <!-- Modal thông báo đăng xuất thành công -->
+<div class="modal fade" id="alertModal" tabindex="-1" aria-labelledby="alertModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="alertModalLabel">Thông báo</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+      </div>
+      <div class="modal-body" id="alertModalBody">
+        <!-- Nội dung thông báo sẽ được JS chèn vào -->
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Báo cáo vi phạm -->
+<div class="card report-card mb-4">
+  <div class="card-header bg-danger text-white">
+    Báo cáo vi phạm tại địa điểm
+  </div>
+  <div class="card-body">
+    <form id="reportForm">
+      <div class="mb-3">
+        <label for="reportLocation" class="form-label">Chọn địa điểm</label>
+        <select class="form-select" id="reportLocation" required>
+          <option value="">Chọn địa điểm cần báo cáo</option>
+        </select>
+      </div>
+      <div class="mb-3">
+        <label for="reportReason" class="form-label">Lý do báo cáo</label>
+        <select class="form-select" id="reportReason" required>
+          <option value="">Chọn lý do</option>
+          <option value="Sai thông tin">Sai thông tin</option>
+          <option value="Nội dung không phù hợp">Nội dung không phù hợp</option>
+          <option value="Địa điểm không tồn tại">Địa điểm không tồn tại</option>
+          <option value="Khác">Khác</option>
+        </select>
+      </div>
+      <div class="mb-3">
+        <label for="reportDetail" class="form-label">Chi tiết (nếu có)</label>
+        <textarea class="form-control" id="reportDetail" rows="2"></textarea>
+      </div>
+      <button type="submit" class="btn btn-danger">Gửi báo cáo</button>
+    </form>
+  </div>
+</div>
+
+<!-- Modal thông báo -->
+<div class="modal fade" id="alertModal" tabindex="-1" aria-labelledby="alertModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="alertModalLabel">Thông báo</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+      </div>
+      <div class="modal-body" id="alertModalBody"></div>
+    </div>
+  </div>
+</div>
+    <script src="assets/js/main.js"></script>
+    <script src="assets/js/reports.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

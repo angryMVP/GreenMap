@@ -1,0 +1,76 @@
+/* Card review & report */
+/* .card {
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(76,175,80,0.06);
+    margin-bottom: 24px;
+} */
+/* Card review & report: căn giữa, max-width */
+.card.review-card, .card.report-card {
+    max-width: 600px;
+    margin: 32px auto 24px auto;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(76,175,80,0.06);
+}
+.card-header.bg-success,
+.card-header.bg-danger {
+    font-weight: 600;
+    font-size: 1.1rem;
+    letter-spacing: 0.5px;
+}
+
+.card-header.bg-success {
+    background: #4CAF50 !important;
+    color: #fff !important;
+}
+
+.card-header.bg-danger {
+    background: #e53935 !important;
+    color: #fff !important;
+}
+
+.card-body form label {
+    font-weight: 500;
+    margin-bottom: 4px;
+}
+
+.card-body form .form-control,
+.card-body form .form-select {
+    border-radius: 8px;
+    font-size: 1rem;
+}
+
+.card-body form .btn-success {
+    background: #4CAF50;
+    border-color: #4CAF50;
+    font-weight: 600;
+    min-width: 120px;
+}
+
+.card-body form .btn-danger {
+    background: #e53935;
+    border-color: #e53935;
+    font-weight: 600;
+    min-width: 120px;
+}
+
+.card-body form .btn-success:hover {
+    background: #388E3C;
+    border-color: #388E3C;
+}
+
+.card-body form .btn-danger:hover {
+    background: #b71c1c;
+    border-color: #b71c1c;
+}
+
+/* Responsive for mobile */
+@media (max-width: 600px) {
+    .card {
+        margin-bottom: 16px;
+    }
+    .card-body form .btn-success,
+    .card-body form .btn-danger {
+        width: 100%;
+        margin-bottom: 8px;
+    }
+}

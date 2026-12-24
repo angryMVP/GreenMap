@@ -1,0 +1,345 @@
+body {
+    background: #f5f7fa;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #333;
+    line-height: 1.6;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 220px;
+    height: 100vh;
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 100;
+    border-right: 1px solid #e8eef7;
+    background: #fff;
+    overflow-y: auto;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.main-content {
+    margin-left: 220px;
+    min-height: 100vh;
+    background: #f5f7fa;
+    padding: 0;
+}
+
+.header-bar {
+    background: #fff;
+    border-bottom: 1px solid #e8eef7;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    padding: 0.75rem 0;
+    position: sticky;
+    top: 0;
+    z-index: 99;
+}
+
+/* Navigation */
+.nav-link {
+    color: #666 !important;
+    padding: 0.75rem 1.5rem !important;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    border-left: 3px solid transparent;
+}
+
+.nav-link:hover {
+    color: #4CAF50 !important;
+    background: #f0f8f0;
+    border-left-color: #4CAF50;
+}
+
+.nav-link.active {
+    color: #4CAF50 !important;
+    background: #e8f5e9;
+    border-left-color: #4CAF50;
+    font-weight: 700;
+}
+
+/* Buttons */
+.btn-primary {
+    background-color: #4CAF50;
+    border-color: #4CAF50;
+    font-weight: 600;
+    padding: 0.5rem 1rem;
+    transition: all 0.2s ease;
+}
+
+.btn-primary:hover {
+    background-color: #388E3C;
+    border-color: #388E3C;
+    box-shadow: 0 2px 8px rgba(76,175,80,0.2);
+}
+
+.btn-success {
+    background-color: #4CAF50;
+    border-color: #4CAF50;
+}
+
+.btn-success:hover {
+    background-color: #388E3C;
+    border-color: #388E3C;
+}
+
+.btn-outline-secondary {
+    border-color: #4CAF50;
+    color: #4CAF50;
+    font-weight: 600;
+}
+
+.btn-outline-secondary:hover {
+    background-color: #e8f5e9;
+    color: #388E3C;
+    border-color: #388E3C;
+}
+
+.btn-danger {
+    background-color: #e53935;
+    border-color: #e53935;
+}
+
+.btn-danger:hover {
+    background-color: #c62828;
+    border-color: #c62828;
+}
+
+.btn-sm {
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+/* Form controls */
+.form-control,
+.form-select {
+    border: 1px solid #e0e0e0;
+    border-radius: 6px;
+    padding: 0.625rem 0.875rem;
+    font-size: 0.95rem;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #4CAF50;
+    box-shadow: 0 0 0 0.2rem rgba(76,175,80,0.1);
+}
+
+/* Tables */
+.table {
+    background: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    margin-bottom: 0;
+}
+
+.table-success {
+    background: #4CAF50 !important;
+    color: #fff !important;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+}
+
+.table-success th {
+    border: none;
+    padding: 1rem 0.75rem;
+}
+
+.table tbody tr {
+    border-bottom: 1px solid #f0f0f0;
+    transition: background-color 0.2s ease;
+}
+
+.table tbody tr:hover {
+    background-color: #f9fff9;
+}
+
+.table td {
+    vertical-align: middle;
+    padding: 0.85rem 0.75rem;
+}
+
+/* Badges */
+.badge {
+    padding: 0.5rem 0.875rem;
+    font-weight: 600;
+    font-size: 0.85rem;
+    border-radius: 6px;
+    letter-spacing: 0.3px;
+}
+
+.bg-success {
+    background-color: #4CAF50 !important;
+}
+
+.bg-danger {
+    background-color: #e53935 !important;
+}
+
+.bg-warning {
+    background-color: #FB8C00 !important;
+    color: #fff !important;
+}
+
+.bg-info {
+    background-color: #00ACC1 !important;
+}
+
+/* Cards */
+.card {
+    border: 1px solid #e8eef7;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    margin-bottom: 1.5rem;
+}
+
+.card-header {
+    background: #4CAF50;
+    color: #fff;
+    border: none;
+    font-weight: 600;
+    border-radius: 8px 8px 0 0;
+    padding: 1rem 1.5rem;
+}
+
+.card-body {
+    padding: 1.5rem;
+}
+
+/* Modals */
+.modal-header {
+    background: #f8f9fa;
+    border-bottom: 1px solid #e0e0e0;
+    padding: 1.25rem;
+}
+
+.modal-title {
+    font-weight: 700;
+    color: #333;
+}
+
+.modal-body {
+    padding: 1.5rem;
+}
+
+.modal-footer {
+    background: #f8f9fa;
+    border-top: 1px solid #e0e0e0;
+    padding: 1rem 1.25rem;
+}
+
+/* Alert container (stacked) — global */
+#alertContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+#alertContainer .alert {
+    margin: 0;
+    width: 100%;
+    border: none;
+    border-radius: 6px;
+    border-left: 4px solid;
+    animation: slideIn 0.3s ease;
+}
+
+#alertContainer .alert-success {
+    background-color: #e8f5e9;
+    color: #2e7d32;
+    border-left-color: #4CAF50;
+}
+
+#alertContainer .alert-danger {
+    background-color: #ffebee;
+    color: #c62828;
+    border-left-color: #e53935;
+}
+
+#alertContainer .alert-warning {
+    background-color: #fff3e0;
+    color: #e65100;
+    border-left-color: #FB8C00;
+}
+
+#alertContainer .alert-info {
+    background-color: #e0f2f1;
+    color: #004d40;
+    border-left-color: #00ACC1;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Charts */
+#locationPieChart {
+    min-height: 250px;
+    max-height: 250px;
+}
+
+/* Responsive Design */
+@media (max-width: 992px) {
+    .sidebar {
+        width: 180px;
+    }
+    .main-content {
+        margin-left: 180px;
+    }
+}
+
+@media (max-width: 768px) {
+    .sidebar {
+        width: 100%;
+        height: auto;
+        position: static;
+        border-right: none;
+        border-bottom: 1px solid #e8eef7;
+    }
+    .main-content {
+        margin-left: 0;
+    }
+    .container-fluid {
+        padding: 0.75rem !important;
+    }
+    .table {
+        font-size: 0.9rem;
+    }
+    .table td {
+        padding: 0.5rem 0.4rem;
+    }
+    .btn-sm {
+        padding: 0.25rem 0.5rem;
+        font-size: 0.75rem;
+    }
+    .row > [class*='col-'] {
+        margin-bottom: 0.75rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .main-content {
+        padding: 0.5rem;
+    }
+    .table {
+        font-size: 0.8rem;
+    }
+    .badge {
+        font-size: 0.75rem;
+        padding: 0.4rem 0.6rem;
+    }
+    .btn {
+        padding: 0.4rem 0.8rem;
+        font-size: 0.85rem;
+    }
+}

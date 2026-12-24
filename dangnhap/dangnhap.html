@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng Nhập - Green Map</title>
+    <link rel="stylesheet" href="dangnhap.css?v=1">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        
+        <div class="green-circle">
+            <!-- Surrounding Icons evenly around ring -->
+            <div class="icons-ring">
+            <div class="icon top">
+                <img src="/image/recycle.png?v=2" alt="Recycle" loading="eager">
+            </div>
+            
+            <div class="icon top-right">
+                <img src="/image/xedien.png?v=2" alt="Xe điện" loading="eager">
+            </div>
+            
+            <div class="icon right">
+                <img src="/image/nha.png?v=2" alt="Nhà" loading="eager">
+            </div>
+            
+            <div class="icon bottom-right">
+                <img src="/image/toanha.png?v=2" alt="Tòa nhà" loading="eager">
+            </div>
+            
+            <div class="icon bottom">
+                <img src="/image/tuirac.png?v=2" alt="Túi rác" loading="eager">
+            </div>
+            
+            <div class="icon bottom-left">
+                <img src="/image/seed.png?v=2" alt="Hạt giống" loading="eager">
+            </div>
+            
+            <div class="icon left">
+                <img src="/image/xedap.png?v=2" alt="Xe đạp" loading="eager">
+            </div>
+            
+            <div class="icon top-left">
+                <img src="/image/traidat.png?v=2" alt="Trái đất" loading="eager">
+            </div>
+            </div>
+
+            <!-- Login Form -->
+            <div class="login-form">
+                <div class="form-header">
+                    <div class="header-text">
+                        <h2 class="welcome-text">Chào mừng đến với</h2>
+                        <h2 class="brand-text">Green Map</h2>
+                    </div>
+                    <img src="/image/logotrangdangnhap.png?v=2" alt="Green Map Logo" class="globe-icon" loading="eager">
+                </div>
+
+                <div id="form-messages" class="form-messages" style="display: none;"></div>
+
+                <form id="loginForm">
+                    <div class="input-group">
+                        <svg class="input-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="12" cy="8" r="3" stroke="currentColor" stroke-width="2"/>
+                            <path d="M7 19V18C7 15.24 9.24 13 12 13C14.76 13 17 15.24 17 18V19" stroke="currentColor" stroke-width="2"/>
+                        </svg>
+                        <input type="text" id="username" placeholder="Email hoặc số điện thoại" required>
+                    </div>
+
+                    <div class="input-group">
+                        <svg class="input-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="6" y="11" width="12" height="8" rx="1" stroke="currentColor" stroke-width="2"/>
+                            <path d="M6 11V7C6 4.79 7.79 3 10 3H14C16.21 3 18 4.79 18 7V11" stroke="currentColor" stroke-width="2"/>
+                            <circle cx="12" cy="15" r="1" fill="currentColor"/>
+                        </svg>
+                        <input type="password" id="password" placeholder="Mật khẩu" required>
+                    </div>
+
+                    <a href="#" class="forgot-password">Quên mật khẩu?</a>
+
+                    <button type="submit" class="btn-login">Đăng Nhập</button>
+                    <button type="button" class="btn-register">Đăng Kí</button>
+                    <button type="button" class="btn-google">
+                        <svg class="google-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M22.56 12.25C22.56 11.47 22.49 10.72 22.36 10H12V14.26H17.92C17.66 15.63 16.88 16.75 15.72 17.47V19.77H19.24C21.17 17.97 22.56 15.37 22.56 12.25Z" fill="#4285F4"/>
+                            <path d="M12 23C14.97 23 17.46 22.02 19.24 19.77L15.72 17.47C14.73 18.17 13.47 18.57 12 18.57C9.13 18.57 6.77 16.55 5.82 13.89H2.18V16.25C3.97 19.81 7.64 23 12 23Z" fill="#34A853"/>
+                            <path d="M5.82 13.89C5.57 13.17 5.43 12.4 5.43 11.6C5.43 10.8 5.57 10.03 5.82 9.31V6.95H2.18C1.39 8.47 0.96 10.16 0.96 11.6C0.96 13.04 1.39 14.73 2.18 16.25L5.82 13.89Z" fill="#FBBC05"/>
+                            <path d="M12 4.63C13.57 4.63 15.02 5.17 16.18 6.26L19.35 3.09C17.46 1.36 14.97 0.23 12 0.23C7.64 0.23 3.97 3.42 2.18 6.95L5.82 9.31C6.77 6.65 9.13 4.63 12 4.63Z" fill="#EA4335"/>
+                        </svg>
+                        Đăng nhập với Google
+                    </button>
+
+                    <div class="form-footer">
+                        <img src="/image/bentrai.png?v=2" alt="left decoration" class="footer-img" loading="eager">
+                        <p>Hãy tham gia cùng chúng tôi tạo nên thế giới xanh</p>
+                        <img src="/image/benphai.png?v=2" alt="right decoration" class="footer-img" loading="eager">
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="crypto.js"></script>
+    <script src="dangnhap.js"></script>
+</body>
+</html>
