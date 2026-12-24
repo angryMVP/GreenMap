@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý Duyệt Bài - Green Map</title>
+    <link rel="stylesheet" href="review.css?v=1">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo-section">
+                    <img src="/image/logotrangdangnhap.png?v=2" alt="Green Map Logo" class="logo">
+                    <h1>Quản lý Duyệt Bài</h1>
+                </div>
+                <div class="user-section">
+                    <span id="userName" class="user-name">Đang tải...</span>
+                    <button id="btnLogout" class="btn-logout">Đăng xuất</button>
+                    <a href="/frontend/admin_dashboard/index.html" class="btn-admin-dashboard" id="btnAdminDashboard" style="display: none;">📊 Dashboard</a>
+                    <a href="/trangchu/index.html" class="btn-home">Về trang chủ</a>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Stats Section -->
+            <div class="stats-section">
+                <div class="stat-card pending">
+                    <div class="stat-icon">⏳</div>
+                    <div class="stat-info">
+                        <div class="stat-number" id="pendingCount">0</div>
+                        <div class="stat-label">Chờ duyệt</div>
+                    </div>
+                </div>
+                <div class="stat-card approved">
+                    <div class="stat-icon">✅</div>
+                    <div class="stat-info">
+                        <div class="stat-number" id="approvedCount">0</div>
+                        <div class="stat-label">Đã duyệt</div>
+                    </div>
+                </div>
+                <div class="stat-card rejected">
+                    <div class="stat-icon">❌</div>
+                    <div class="stat-info">
+                        <div class="stat-number" id="rejectedCount">0</div>
+                        <div class="stat-label">Đã từ chối</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabs Section -->
+            <div class="tabs-section">
+                <button class="tab-btn active" data-tab="posts" onclick="switchTab('posts')">
+                    📝 Bài đăng
+                    <span class="tab-badge" id="postsBadge">0</span>
+                </button>
+                <button class="tab-btn" data-tab="organizations" onclick="switchTab('organizations')">
+                    🏢 Tổ chức
+                    <span class="tab-badge" id="organizationsBadge">0</span>
+                </button>
+                <button class="tab-btn" data-tab="volunteers" onclick="switchTab('volunteers')">
+                    🤝 Tình nguyện viên
+                    <span class="tab-badge" id="volunteersBadge">0</span>
+                </button>
+            </div>
+
+            <!-- Filter Section -->
+            <div class="filter-section">
+                <div class="filter-group">
+                    <label>Lọc theo trạng thái:</label>
+                    <select id="statusFilter" class="filter-select">
+                        <option value="all">Tất cả</option>
+                        <option value="Chờ duyệt">Chờ duyệt</option>
+                        <option value="Đã duyệt">Đã duyệt</option>
+                        <option value="Từ chối">Từ chối</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Lọc theo danh mục:</label>
+                    <select id="categoryFilter" class="filter-select">
+                        <option value="all">Tất cả</option>
+                        <option value="Đồ vật">Đồ vật</option>
+                        <option value="Địa điểm">Địa điểm</option>
+                    </select>
+                </div>
+                <button id="btnRefresh" class="btn-refresh">🔄 Làm mới</button>
+            </div>
+
+            <!-- Messages -->
+            <div id="messages" class="messages" style="display: none;"></div>
+
+            <!-- Posts List -->
+            <div id="postsSection" class="content-section active">
+                <h2 class="section-title">Danh sách bài đăng</h2>
+                <div id="loadingIndicator" class="loading" style="display: none;">
+                    <div class="spinner"></div>
+                    <span>Đang tải...</span>
+                </div>
+                <div id="postsList" class="posts-list">
+                    <!-- Posts will be loaded here -->
+                </div>
+                <div id="emptyState" class="empty-state" style="display: none;">
+                    <div class="empty-icon">📭</div>
+                    <p>Không có bài đăng nào</p>
+                </div>
+            </div>
+
+            <!-- Organizations List -->
+            <div id="organizationsSection" class="content-section" style="display: none;">
+                <h2 class="section-title">Danh sách tổ chức chờ duyệt</h2>
+                <div id="loadingIndicatorOrgs" class="loading" style="display: none;">
+                    <div class="spinner"></div>
+                    <span>Đang tải...</span>
+                </div>
+                <div id="organizationsList" class="posts-list">
+                    <!-- Organizations will be loaded here -->
+                </div>
+                <div id="emptyStateOrgs" class="empty-state" style="display: none;">
+                    <div class="empty-icon">🏢</div>
+                    <p>Không có tổ chức nào chờ duyệt</p>
+                </div>
+            </div>
+
+            <!-- Volunteers List -->
+            <div id="volunteersSection" class="content-section" style="display: none;">
+                <h2 class="section-title">Danh sách tình nguyện viên chờ duyệt</h2>
+                <div id="loadingIndicatorVolunteers" class="loading" style="display: none;">
+                    <div class="spinner"></div>
+                    <span>Đang tải...</span>
+                </div>
+                <div id="volunteersList" class="posts-list">
+                    <!-- Volunteers will be loaded here -->
+                </div>
+                <div id="emptyStateVolunteers" class="empty-state" style="display: none;">
+                    <div class="empty-icon">🤝</div>
+                    <p>Không có tình nguyện viên nào chờ duyệt</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Post Detail Modal -->
+    <div id="postModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Chi tiết bài đăng</h2>
+                <button class="modal-close" id="closeModal">&times;</button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- Post details will be loaded here -->
+            </div>
+            <div class="modal-footer" id="modalFooter">
+                <!-- Action buttons will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Reject Modal -->
+    <div id="rejectModal" class="modal" style="display: none;">
+        <div class="modal-content small">
+            <div class="modal-header">
+                <h2 id="rejectModalTitle">Từ chối</h2>
+                <button class="modal-close" id="closeRejectModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="rejectModalMessage">Vui lòng nhập lý do từ chối:</p>
+                <textarea id="rejectionReason" class="rejection-textarea" placeholder="Nhập lý do từ chối..." rows="4"></textarea>
+            </div>
+            <div class="modal-footer">
+                <button id="confirmReject" class="btn-reject">Xác nhận từ chối</button>
+                <button id="cancelReject" class="btn-cancel">Hủy</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Organization Detail Modal -->
+    <div id="organizationModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="organizationModalTitle">Chi tiết tổ chức</h2>
+                <button class="modal-close" id="closeOrganizationModal">&times;</button>
+            </div>
+            <div class="modal-body" id="organizationModalBody">
+                <!-- Organization details will be loaded here -->
+            </div>
+            <div class="modal-footer" id="organizationModalFooter">
+                <!-- Action buttons will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Volunteer Detail Modal -->
+    <div id="volunteerModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="volunteerModalTitle">Chi tiết tình nguyện viên</h2>
+                <button class="modal-close" id="closeVolunteerModal">&times;</button>
+            </div>
+            <div class="modal-body" id="volunteerModalBody">
+                <!-- Volunteer details will be loaded here -->
+            </div>
+            <div class="modal-footer" id="volunteerModalFooter">
+                <!-- Action buttons will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <script src="review.js"></script>
+</body>
+</html>
+
