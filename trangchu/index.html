@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <title>Green Map</title>
+  <meta name="viewport" content="initial-scale=1,maximum-scale=1,user-scalable=no" />
+
+  <!-- Mapbox CSS -->
+  <link 
+    href="https://api.mapbox.com/mapbox-gl-js/v3.16.0/mapbox-gl.css" 
+    rel="stylesheet"
+  />
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="/trangchu/style.css" />
+</head>
+
+<body>
+  <div id="map"></div>
+
+  <!-- Overlay (để đóng side panel khi click bên ngoài) -->
+  <div class="overlay" id="overlay"></div>
+
+  <!-- Top Bar: Menu Button + Search Bar (Bên trái) -->
+  <div class="top-bar">
+    <div class="menu-button" id="menuButton">
+      <span>☰</span>
+    </div>
+    
+    <div class="search-box-wrapper">
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Nhập thông tin tìm kiếm" autocomplete="off" />
+        <div class="search-icon" id="searchButton">🔍</div>
+      </div>
+      <!-- Search suggestions dropdown -->
+      <div class="search-suggestions" id="searchSuggestions"></div>
+    </div>
+    <!-- Search result message will be inserted here dynamically -->
+    
+    <!-- Nút đăng tin - di chuyển sang cạnh thanh tìm kiếm (chỉ hiển thị khi đã đăng nhập) -->
+    <button class="btn-circle btn-add-post" id="addPointButton" style="display: none;">+</button>
+  </div>
+
+  <!-- Nút chỉ hiển thị khi đã đăng nhập - nằm ở góc trên bên phải -->
+  <div class="user-action-buttons" id="userActionButtons" style="display: none;">
+    <button class="btn-action-text" id="btnDiaDiem">
+      <span class="btn-text">Địa điểm</span>
+      <img src="/image/diadiem.png" alt="Địa điểm" class="btn-icon" />
+    </button>
+    <button class="btn-action-text" id="btnDoVat">
+      <span class="btn-text">Đồ vật</span>
+      <img src="/image/dovat.png" alt="Đồ vật" class="btn-icon" />
+    </button>
+    
+    <!-- Button Đồng hành tư cách với dropdown -->
+    <div class="partnership-dropdown-wrapper">
+      <button class="btn-action-text btn-partnership" id="btnPartnership">
+        <span class="btn-text">Đồng hành tư cách</span>
+        <span class="dropdown-arrow">▼</span>
+      </button>
+      <div class="partnership-dropdown-menu" id="partnershipDropdown">
+        <a href="#" class="dropdown-item" data-role="organization">
+          <span class="dropdown-icon">
+            <img src="/image/tochuctuthien.png" alt="Tổ chức" />
+          </span>
+          <span class="dropdown-text">Tổ chức</span>
+        </a>
+        <a href="#" class="dropdown-item" data-role="volunteer">
+          <span class="dropdown-icon">
+            <img src="/image/tinhnguyenvien.png" alt="Tình nguyện viên" />
+          </span>
+          <span class="dropdown-text">Tình nguyện viên</span>
+        </a>
+      </div>
+    </div>
+    
+    <!-- Nút Duyệt bài - chỉ hiển thị cho Moderator và Admin -->
+    <button class="btn-action-text btn-review" id="btnReview" style="display: none;">
+      <span class="btn-text">Duyệt bài</span>
+      <span class="btn-icon">✓</span>
+    </button>
+  </div>
+
+  <!-- Notifications Overlay -->
+  <div class="notifications-overlay" id="notificationsOverlay">
+    <div class="notifications-panel">
+      <div class="notifications-header">
+        <h2 class="notifications-title">
+          <span class="notifications-icon">🔔</span>
+          Thông báo
+        </h2>
+        <button class="notifications-close" id="notificationsClose">✕</button>
+      </div>
+      
+      <div class="notifications-content" id="notificationsContent">
+        <!-- Notifications will be dynamically inserted here -->
+        <div class="notifications-empty" id="notificationsEmpty">
+          <div class="empty-icon">📭</div>
+          <div class="empty-text">Chưa có thông báo nào</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile Popup Overlay -->
+  <div class="profile-overlay" id="profileOverlay">
+    <div class="profile-modal" id="profileModal">
+      <div class="profile-modal-header">
+        <h2>Thông tin cá nhân</h2>
+        <button class="profile-close-btn" id="profileCloseBtn">✕</button>
+      </div>
+      
+      <div class="profile-modal-body">
+        <form id="profileForm">
+          <!-- Profile Picture Section -->
+          <div class="profile-picture-section">
+            <div class="profile-picture-wrapper" id="profilePictureWrapper">
+              <div class="profile-picture-placeholder" id="profilePicturePlaceholder">
+                <div class="avatar-large">👤</div>
+              </div>
+              <img src="" alt="Profile" class="profile-picture-img" id="profilePictureImg" style="display: none;" />
+            </div>
+            <div class="profile-name-edit" id="profileNameEdit" style="display: none;">
+              <div class="display-name-row">
+                <span class="display-name-label"></span>
+                <span class="edit-icon-inline"></span>
+              </div>
+              <button type="button" class="btn-change-photo" id="btnChangePhoto">
+                <span>Thay đổi ảnh</span>
+              </button>
+            </div>
+            <!-- Display Name Input - ngắn, nằm dưới avatar -->
+            <div class="form-group display-name-input-wrapper" id="displayNameInputWrapper" style="display: none;">
+              <input 
+                type="text" 
+                id="profileDisplayName" 
+                name="displayname" 
+                placeholder="Nhập tên hiển thị"
+                required
+                class="display-name-input"
+              />
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label for="profileFullName"></label>
+            <input 
+              type="text" 
+              id="profileFullName" 
+              name="fullname" 
+              placeholder="Nhập họ và tên"
+              required
+            />
+          </div>
+          
+          <div class="form-group">
+            <label for="profileEmail"></label>
+            <input 
+              type="email" 
+              id="profileEmail" 
+              name="email" 
+              placeholder="Nhập email"
+              required
+            />
+          </div>
+          
+          <!-- Two Column Row: Gender + Birthday -->
+          <div class="form-row-two">
+            <div class="form-group">
+              <label for="profileGender"></label>
+              <div class="select-wrapper">
+                <select id="profileGender" name="gender">
+                  <option value="">Chọn giới tính</option>
+                  <option value="Nam">Nam</option>
+                  <option value="Nữ">Nữ</option>
+                  <option value="Khác">Khác</option>
+                </select>
+                <span class="select-arrow">▼</span>
+              </div>
+            </div>
+            
+            <div class="form-group">
+              <label for="profileBirthday"></label>
+              <div class="input-with-icon">
+                <input 
+                  type="date" 
+                  id="profileBirthday" 
+                  name="birthday" 
+                  placeholder="Chọn ngày sinh"
+                />
+                
+              </div>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label for="profilePhone"></label>
+            <input 
+              type="tel" 
+              id="profilePhone" 
+              name="phone" 
+              placeholder="Nhập số điện thoại"
+            />
+          </div>
+          
+          <div class="form-group">
+            <label for="profileAddress"></label>
+            <input 
+              type="text" 
+              id="profileAddress" 
+              name="address" 
+              placeholder="Địa chỉ đang lưu trú hiện tại"
+            />
+          </div>
+          
+          <div class="form-group">
+            <label for="profileBio"></label>
+            <textarea 
+              id="profileBio" 
+              name="bio" 
+              rows="5"
+              placeholder="Giới thiệu về bản thân và một số hoạt động đã tham gia..."
+            ></textarea>
+          </div>
+          
+          <div class="form-actions">
+            <button type="submit" class="btn-update">Cập nhật</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Side panel -->
+  <div class="side-panel" id="sidePanel">
+    <div class="side-header">
+      <div class="side-header-title" id="sideHeaderTitle">
+        <div class="avatar-container">
+          <div class="avatar-icon" id="sideAvatarIcon">👤</div>
+          <img src="" alt="Avatar" class="side-avatar-img" id="sideAvatarImg" style="display: none;" />
+        </div>
+        <div class="user-name-wrapper">
+          <span id="userName">Khách</span>
+          <div class="user-badge" id="userBadge" style="display: none;">
+            <span class="badge-number" id="badgeNumber">10</span>
+          </div>
+          <img src="/image/green-bow.png" alt="Green Bow" class="green-bow-icon" id="greenBowIcon" style="display: none;" />
+        </div>
+      </div>
+      <button class="close-side" id="closeSide" aria-label="Đóng menu">✕</button>
+    </div>
+
+    <!-- Giao diện khi chưa đăng nhập -->
+    <div class="auth-section" id="authSection">
+      <button class="btn-primary" id="btnLogin">Đăng Nhập</button>
+      <button class="btn-outline" id="btnRegister">Đăng Ký</button>
+    </div>
+
+    <!-- Giao diện khi đã đăng nhập -->
+    <div class="user-section" id="userSection" style="display: none;">
+      <div class="user-info" id="userInfo">
+        <div class="user-email" id="userEmail"></div>
+      </div>
+
+      <div class="menu-items">
+        <!-- Menu Admin Dashboard - chỉ hiển thị cho Admin -->
+        <a href="/frontend/admin_dashboard/index.html" class="menu-item" id="menuAdminDashboard" style="display: none; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+          <span class="menu-icon">📊</span>
+          <span>Admin Dashboard</span>
+        </a>
+        
+        <a href="#" class="menu-item" id="menuPersonalInfo">
+          <span class="menu-icon">📅</span>
+          <span>Thông tin cá nhân</span>
+        </a>
+        <a href="#" class="menu-item" id="menuManagePosts">
+          <span class="menu-icon">📋</span>
+          <span>Quản lí bài đăng</span>
+        </a>
+        <a href="#" class="menu-item" id="menuSavedPosts">
+          <span class="menu-icon">🔖</span>
+          <span>Bài viết đã lưu</span>
+        </a>
+        <a href="#" class="menu-item" id="menuNotifications">
+          <span class="menu-icon">🔔</span>
+          <span>Thông báo</span>
+          <span class="notification-badge" id="notificationBadge" style="display: none;">0</span>
+        </a>
+        <a href="#" class="menu-item" id="menuContributions">
+          <span class="menu-icon">🤲</span>
+          <span>Đóng góp</span>
+        </a>
+        <a href="#" class="menu-item" id="menuHelp">
+          <span class="menu-icon">🎧</span>
+          <span>Trợ giúp</span>
+        </a>
+      </div>
+
+      <button class="btn-logout" id="btnLogout">Đăng xuất</button>
+    </div>
+  </div>
+
+  <!-- Đăng tin Form Overlay -->
+  <div class="post-form-overlay" id="postFormOverlay">
+    <div class="post-form-modal" id="postFormModal">
+      <div class="post-form-header">
+        <h2>Đăng tin</h2>
+        <button class="post-form-close-btn" id="postFormCloseBtn">✕</button>
+      </div>
+      
+      <div class="post-form-body">
+        <p class="post-form-subtext">Điền thông tin chi tiết để đăng tin hiệu quả</p>
+        
+        <form id="postForm">
+          <div class="form-group">
+            <label for="productName">Tên sản phẩm <span class="required">*</span></label>
+            <input 
+              type="text" 
+              id="productName" 
+              name="productName" 
+              placeholder="Nhập tên sản phẩm"
+              required
+            />
+          </div>
+          
+          <div class="form-group">
+            <label for="category">Danh mục <span class="required">*</span></label>
+            <div class="select-wrapper">
+              <select id="category" name="category" required>
+                <option value="">Chọn danh mục</option>
+                <option value="diadiem">Địa điểm</option>
+                <option value="dovat">Đồ vật</option>
+              </select>
+              <span class="select-arrow">▼</span>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label for="condition" id="conditionLabel">Tình trạng <span class="required">*</span></label>
+            <div class="select-wrapper">
+              <select id="condition" name="condition" required>
+                <option value="">Chọn tình trạng</option>
+                <option value="moi">Mới</option>
+                <option value="dangsu dung">Đang sử dụng</option>
+                <option value="dasudung">Đã qua sử dụng</option>
+                <option value="hong">Hỏng</option>
+                <option value="khac">Khác</option>
+              </select>
+              <span class="select-arrow">▼</span>
+            </div>
+            <!-- Time range inputs for Địa điểm (hidden by default) -->
+            <div id="timeRangeInputs" style="display: none; margin-top: 10px;">
+              <div style="display: flex; gap: 10px; align-items: center;">
+                <input 
+                  type="time" 
+                  id="timeFrom" 
+                  name="timeFrom"
+                  style="flex: 1; padding: 10px; border: 1px solid #015814; border-radius: 8px;"
+                />
+                <span style="color: #015814; font-weight: 600;">đến</span>
+                <input 
+                  type="time" 
+                  id="timeTo" 
+                  name="timeTo"
+                  style="flex: 1; padding: 10px; border: 1px solid #015814; border-radius: 8px;"
+                />
+              </div>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label for="address">Địa chỉ <span class="required">*</span></label>
+            <div class="address-input-wrapper">
+              <input 
+                type="text" 
+                id="address" 
+                name="address" 
+                placeholder="Nhấn nút 📍 để lấy vị trí tự động hoặc nhập thủ công"
+                required
+              />
+              <button type="button" class="btn-get-location" id="btnGetLocation" title="Lấy vị trí từ GPS">
+                <span>📍</span>
+              </button>
+            </div>
+            <p class="address-help-text" id="addressHelpText"></p>
+          </div>
+          
+          <div class="form-group">
+            <label for="contactEmail">Email liên hệ <span class="required">*</span></label>
+            <input 
+              type="email" 
+              id="contactEmail" 
+              name="contactEmail" 
+              placeholder="Nhập email liên hệ"
+              required
+            />
+          </div>
+          
+          <div class="form-group">
+            <label for="contactPhone">Số điện thoại <span class="required">*</span></label>
+            <input 
+              type="tel" 
+              id="contactPhone" 
+              name="contactPhone" 
+              placeholder="Nhập số điện thoại"
+              required
+            />
+          </div>
+          
+          <div class="form-group">
+            <label for="description">Mô tả tình trạng cụ thể <span class="required">*</span></label>
+            <textarea 
+              id="description" 
+              name="description" 
+              rows="6"
+              placeholder="Nhập mô tả chi tiết về tình trạng sản phẩm..."
+              required
+            ></textarea>
+          </div>
+          
+          <div class="form-group">
+            <label for="images">Hình ảnh cụ thể</label>
+            <div class="image-upload-area" id="imageUploadArea">
+              <input 
+                type="file" 
+                id="imageInput" 
+                name="images" 
+                accept="image/jpeg,image/jpg,image/png"
+                multiple
+                style="display: none;"
+              />
+              <div class="upload-placeholder" id="uploadPlaceholder">
+                <span class="upload-icon">📷</span>
+                <p>Chọn tối đa 5 ảnh (JPG, PNG)</p>
+                <button type="button" class="btn-upload" id="btnUpload">Chọn ảnh</button>
+              </div>
+              <div class="image-preview-container" id="imagePreviewContainer" style="display: none;"></div>
+            </div>
+          </div>
+          
+          <div class="form-actions-post">
+            <button type="button" class="btn-save-draft" id="btnSaveDraft">Lưu nháp</button>
+            <button type="submit" class="btn-submit-post" id="btnSubmitPost">Đăng tin</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Saved Posts Overlay -->
+  <div class="saved-posts-overlay" id="savedPostsOverlay">
+    <div class="saved-posts-modal" id="savedPostsModal">
+      <div class="saved-posts-header">
+        <div class="saved-posts-header-icon">🔖</div>
+        <h2>Bài viết đã lưu</h2>
+        <button class="saved-posts-close-btn" id="savedPostsCloseBtn">✕</button>
+      </div>
+      
+      <div class="saved-posts-body">
+        <!-- Search and Filter Bar -->
+        <div class="saved-posts-search-bar">
+          <div class="saved-search-input-wrapper">
+            <input 
+              type="text" 
+              id="savedSearchInput" 
+              class="saved-search-input" 
+              placeholder="Nhập thông tin tìm kiếm"
+            />
+            <button class="saved-search-button" id="savedSearchButton">🔍</button>
+          </div>
+          <div class="saved-filter-wrapper">
+            <button class="saved-filter-button" id="savedFilterButton" title="Bộ lọc">
+              <img src="/image/filter.png" alt="Filter" class="filter-option-icon" />
+            </button>
+            <!-- Filter Menu -->
+            <div class="saved-filter-menu" id="savedFilterMenu">
+              <button class="saved-filter-option" data-filter="dovat">
+                <span class="filter-option-text">Đồ vật</span>
+                <img src="/image/dovat.png" alt="Đồ vật" class="filter-option-icon" />
+              </button>
+              <button class="saved-filter-option" data-filter="diadiem">
+                <span class="filter-option-text">Địa điểm</span>
+                <img src="/image/diadiem.png" alt="Địa điểm" class="filter-option-icon" />
+              </button>
+              <button class="saved-filter-option active" data-filter="all">Tất cả</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Saved Posts List -->
+        <div class="saved-posts-list" id="savedPostsList">
+          <!-- Posts will be dynamically generated here -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Posts List Overlay -->
+  <div class="posts-overlay" id="postsOverlay">
+    <div class="posts-modal" id="postsModal">
+      <div class="posts-modal-header">
+        <div class="posts-header-icon">📋</div>
+        <h2>Quản lý bài đăng</h2>
+        <button class="posts-close-btn" id="postsCloseBtn">✕</button>
+      </div>
+      
+      <div class="posts-modal-body">
+        <!-- Tabs Filter -->
+        <div class="posts-tabs">
+          <button class="post-tab active" data-tab="all">Tất cả</button>
+          <button class="post-tab" data-tab="approved">Đã duyệt</button>
+          <button class="post-tab" data-tab="pending">Chờ duyệt</button>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="posts-search-bar">
+          <div class="search-filter-section">
+            <span class="filter-label">Thêm điều kiện lọc</span>
+            <span class="filter-icon">🔍</span>
+            <div class="date-filter-group">
+              <input type="date" class="date-filter-input" id="filterDateFrom" placeholder="Từ ngày" />
+              <span class="date-separator">-</span>
+              <input type="date" class="date-filter-input" id="filterDateTo" placeholder="Đến ngày" />
+            </div>
+          </div>
+          <div class="search-input-section">
+            <input type="text" class="posts-search-input" id="postsSearchInput" placeholder="Tìm kiếm..." />
+            <button class="posts-search-btn" id="postsSearchBtn">Tìm kiếm</button>
+          </div>
+        </div>
+
+        <!-- Posts List -->
+        <div class="posts-list" id="postsList">
+          <!-- Posts will be loaded dynamically from API -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Post Detail Modal Overlay -->
+  <div class="post-detail-overlay" id="postDetailOverlay">
+    <div class="post-detail-modal" id="postDetailModal">
+      <div class="post-detail-header">
+        <div class="post-detail-title-wrapper">
+          <h2 id="postDetailTitle">Chi tiết bài đăng</h2>
+          <p id="postDetailAuthor" class="post-detail-author" style="display: none;"></p>
+        </div>
+        <button class="post-detail-close-btn" id="postDetailCloseBtn">✕</button>
+      </div>
+      
+      <div class="post-detail-body" id="postDetailBody">
+        <!-- Content will be loaded dynamically -->
+      </div>
+      
+      <div class="post-detail-footer">
+        <button class="btn-save-post" id="btnSavePost">Lưu bài viết</button>
+        <button class="btn-take-item" id="btnTakeItem">Nhận lấy</button>
+        <button class="btn-share-facebook" id="btnShareFacebook">
+          <span></span>Chia sẻ lên Facebook
+        </button>
+        <button class="btn-close-detail" id="btnCloseDetail">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tổ chức Registration Form Overlay -->
+  <div class="organization-form-overlay" id="organizationFormOverlay">
+    <div class="organization-form-modal" id="organizationFormModal">
+      <div class="organization-form-header">
+        <div class="organization-banner">
+          <img src="/image/bannertuthien.png" alt="Banner Từ thiện" />
+        </div>
+        <h2>Đăng ký Tổ chức</h2>
+        <button class="organization-form-close-btn" id="organizationFormCloseBtn">✕</button>
+      </div>
+      
+      <div class="organization-form-body">
+        <p class="organization-form-subtext">Điền thông tin chi tiết để đăng ký tổ chức của bạn</p>
+        
+        <form id="organizationForm">
+          <!-- Thông tin tổ chức -->
+          <div class="form-section">
+            <h3 class="form-section-title">Thông tin tổ chức</h3>
+            
+            <div class="form-group">
+              <label for="orgName">Tên tổ chức <span class="required">*</span></label>
+              <input 
+                type="text" 
+                id="orgName" 
+                name="orgName" 
+                placeholder="Nhập tên tổ chức"
+                required
+              />
+            </div>
+            
+            <div class="form-group">
+              <label for="orgFoundedDate">Ngày thành lập <span class="required">*</span></label>
+              <input 
+                type="date" 
+                id="orgFoundedDate" 
+                name="orgFoundedDate" 
+                required
+              />
+            </div>
+            
+            <div class="form-group">
+              <label for="orgWebsite">Thông tin website hoặc trang tin điện tử (nếu có)</label>
+              <input 
+                type="url" 
+                id="orgWebsite" 
+                name="orgWebsite" 
+                placeholder="https://example.com"
+              />
+            </div>
+            
+            <div class="form-group">
+              <label for="orgField">Lĩnh vực hoạt động chính <span class="required">*</span></label>
+              <input 
+                type="text" 
+                id="orgField" 
+                name="orgField" 
+                placeholder="Ví dụ: Giáo dục, Y tế, Môi trường, Xã hội..."
+                required
+              />
+            </div>
+            
+            <div class="form-group">
+              <label for="orgAddress">Địa chỉ trụ sở chính <span class="required">*</span></label>
+              <textarea 
+                id="orgAddress" 
+                name="orgAddress" 
+                rows="3"
+                placeholder="Nhập địa chỉ đầy đủ của trụ sở chính"
+                required
+              ></textarea>
+            </div>
+            
+            <div class="form-group">
+              <label for="orgIntroduction">Thông tin giới thiệu hoạt động, kinh nghiệm, kế hoạch thiện nguyện <span class="required">*</span></label>
+              <textarea 
+                id="orgIntroduction" 
+                name="orgIntroduction" 
+                rows="1"
+                placeholder="Đường dẫn Facebook, website, youtube, instagram, tiktok . . ."
+              ></textarea>
+            </div>
+            
+            <div class="form-group">
+              <label for="orgAchievements">Thành tích, khen thưởng, được ghi nhận trong hoạt động tình nguyện, cộng đồng, xã hội <span class="required">*</span></label>
+              <textarea 
+                id="orgAchievements" 
+                name="orgAchievements" 
+                rows="5"
+                placeholder="Mô tả thành tích, khen thưởng... (có thể bao gồm đường dẫn/link)"
+                required
+              ></textarea>
+              <div class="file-upload-area" id="achievementFileUploadArea">
+                <input 
+                  type="file" 
+                  id="achievementFileInput" 
+                  name="achievementFiles" 
+                  accept="image/*,.doc,.docx,.xls,.xlsx"
+                  multiple
+                  style="display: none;"
+                />
+                <div class="upload-placeholder" id="achievementUploadPlaceholder">
+                  <p>Đính kèm file minh họa (ảnh, Word, Excel)</p>
+                  <p class="upload-hint">Tối đa 5 file</p>
+                  <button type="button" class="btn-upload" id="btnUploadAchievement">Chọn file</button>
+                </div>
+                <div class="file-preview-container" id="achievementFilePreviewContainer" style="display: none;"></div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Thông tin người đại diện -->
+          <div class="form-section">
+            <h3 class="form-section-title">Thông tin người đại diện liên hệ</h3>
+            
+            <div class="form-group">
+              <label for="representativeName">Họ và tên <span class="required">*</span></label>
+              <input 
+                type="text" 
+                id="representativeName" 
+                name="representativeName" 
+                placeholder="Nhập họ và tên người đại diện"
+                required
+              />
+            </div>
+            
+            <div class="form-group">
+              <label for="representativePhone">Số điện thoại <span class="required">*</span></label>
+              <input 
+                type="tel" 
+                id="representativePhone" 
+                name="representativePhone" 
+                placeholder="Nhập số điện thoại"
+                required
+              />
+            </div>
+            
+            <div class="form-group">
+              <label for="representativeEmail">Email <span class="required">*</span></label>
+              <input 
+                type="email" 
+                id="representativeEmail" 
+                name="representativeEmail" 
+                placeholder="Nhập email"
+                required
+              />
+            </div>
+          </div>
+          
+          <div class="form-actions-organization">
+            <button type="button" class="btn-cancel-organization" id="btnCancelOrganization">Hủy</button>
+            <button type="submit" class="btn-submit-organization" id="btnSubmitOrganization">Gửi đăng ký</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tình nguyện viên Registration Form Overlay -->
+  <div class="volunteer-form-overlay" id="volunteerFormOverlay">
+    <div class="volunteer-form-modal" id="volunteerFormModal">
+      <div class="volunteer-form-header">
+        <div class="volunteer-banner">
+          <img src="/image/bannertuthien.png" alt="Banner Từ thiện" />
+        </div>
+        <h2>Đăng ký Tình nguyện viên</h2>
+        <button class="volunteer-form-close-btn" id="volunteerFormCloseBtn">✕</button>
+      </div>
+      
+      <div class="volunteer-form-body">
+        <p class="volunteer-form-subtext">Điền thông tin chi tiết để đăng ký tình nguyện viên</p>
+        
+        <form id="volunteerForm">
+          <!-- Thông tin cá nhân -->
+          <div class="form-section">
+            <h3 class="form-section-title">Thông tin cá nhân</h3>
+            
+            <div class="form-group">
+              <label for="volunteerFullName">Họ và tên <span class="required">*</span></label>
+              <input 
+                type="text" 
+                id="volunteerFullName" 
+                name="volunteerFullName" 
+                placeholder="Nhập họ và tên đầy đủ"
+                required
+              />
+            </div>
+            
+            <div class="form-group">
+              <label for="volunteerDateOfBirth">Ngày tháng năm sinh <span class="required">*</span></label>
+              <input 
+                type="date" 
+                id="volunteerDateOfBirth" 
+                name="volunteerDateOfBirth" 
+                required
+              />
+            </div>
+            
+            <div class="form-group">
+              <label for="volunteerEmail">Email <span class="required">*</span></label>
+              <input 
+                type="email" 
+                id="volunteerEmail" 
+                name="volunteerEmail" 
+                placeholder="example@email.com"
+                required
+              />
+            </div>
+            
+            <div class="form-group">
+              <label for="volunteerSocialMedia">Tài khoản mạng xã hội của bạn (vui lòng gửi đường link) <span class="required">*</span></label>
+              <input 
+                type="url" 
+                id="volunteerSocialMedia" 
+                name="volunteerSocialMedia" 
+                placeholder="https://facebook.com/yourprofile hoặc https://instagram.com/yourprofile"
+                required
+              />
+            </div>
+            
+            <div class="form-group">
+              <label for="volunteerAddress">Địa chỉ thường trú của bạn (phường/xã, quận/huyện, thành phố) <span class="required">*</span></label>
+              <textarea 
+                id="volunteerAddress" 
+                name="volunteerAddress" 
+                rows="3"
+                placeholder="Ví dụ: Phường Hòa Cường Nam, Quận Hải Châu, Thành phố Đà Nẵng"
+                required
+              ></textarea>
+            </div>
+          </div>
+          
+          <!-- Thông tin CLB/Đội/Nhóm -->
+          <div class="form-section">
+            <h3 class="form-section-title">Thông tin CLB/Đội/Nhóm</h3>
+            
+            <div class="form-group">
+              <label for="volunteerClubName">Tên CLB/Đội/Nhóm của bạn <span class="required">*</span></label>
+              <input 
+                type="text" 
+                id="volunteerClubName" 
+                name="volunteerClubName" 
+                placeholder="Nhập tên CLB/Đội/Nhóm"
+                required
+              />
+            </div>
+            
+            <div class="form-group">
+              <label for="volunteerClubRole">Vai trò của bạn trong CLB/Đội/Nhóm <span class="required">*</span></label>
+              <select 
+                id="volunteerClubRole" 
+                name="volunteerClubRole" 
+                required
+              >
+                <option value="">-- Chọn vai trò --</option>
+                <option value="Sáng lập">Sáng lập</option>
+                <option value="Đại diện">Đại diện</option>
+              </select>
+            </div>
+            
+            <div class="form-group">
+              <label for="volunteerClubLogo">Logo, hình ảnh nhận diện CLB/Đội/Nhóm thiện nguyện/của bạn <span class="required">*</span></label>
+              <div class="file-upload-area" id="clubLogoUploadArea">
+                <input 
+                  type="file" 
+                  id="clubLogoInput" 
+                  name="clubLogo" 
+                  accept="image/*"
+                  style="display: none;"
+                />
+                <div class="upload-placeholder" id="clubLogoUploadPlaceholder">
+                  <p>Chọn logo/hình ảnh nhận diện</p>
+                  <p class="upload-hint">Chấp nhận file ảnh</p>
+                  <button type="button" class="btn-upload" id="btnUploadClubLogo">Chọn file</button>
+                </div>
+                <div class="file-preview-container" id="clubLogoPreviewContainer" style="display: none;"></div>
+              </div>
+            </div>
+            
+            <div class="form-group">
+              <label for="volunteerAffiliatedOrg">CLB/Đội/Nhóm của bạn đang trực thuộc hoặc được bảo trợ bởi tổ chức nào? <span class="required">*</span></label>
+              <select 
+                id="volunteerAffiliatedOrg" 
+                name="volunteerAffiliatedOrg" 
+                required
+              >
+                <option value="">-- Chọn loại tổ chức --</option>
+                <option value="Tổ chức chính trị xã hội">Tổ chức chính trị xã hội (Công đoàn, thanh niên, phụ nữ, nông dân, cựu chiến binh...)</option>
+                <option value="Tổ chức xã hội">Tổ chức xã hội (ví dụ Hội Chữ thập đỏ)</option>
+                <option value="Tổ chức xã hội nghề nghiệp">Tổ chức xã hội nghề nghiệp</option>
+                <option value="Tổ chức tôn giáo">Tổ chức tôn giáo</option>
+                <option value="Tổ chức kinh tế, Doanh nghiệp">Tổ chức kinh tế, Doanh nghiệp</option>
+              </select>
+            </div>
+          </div>
+          
+          <!-- Thông tin hoạt động -->
+          <div class="form-section">
+            <h3 class="form-section-title">Thông tin hoạt động</h3>
+            
+            <div class="form-group">
+              <label for="volunteerActivityLinks">Đường dẫn/link facebook, website, youtube, instagram, tiktok... mô tả, giới thiệu hoạt động, kinh nghiệm, kế hoạch thiện nguyện, cộng đồng đã triển khai của đội nhóm/CLB của bạn <span class="required">*</span></label>
+              <textarea 
+                id="volunteerActivityLinks" 
+                name="volunteerActivityLinks" 
+                rows="5"
+                placeholder="Nhập các đường dẫn/link và mô tả hoạt động, kinh nghiệm, kế hoạch thiện nguyện..."
+                required
+              ></textarea>
+            </div>
+            
+            <div class="form-group">
+              <label for="volunteerAchievements">Thành tích, khen thưởng, được ghi nhận trong hoạt động tình nguyện, cộng đồng, xã hội <span class="required">*</span></label>
+              <textarea 
+                id="volunteerAchievements" 
+                name="volunteerAchievements" 
+                rows="5"
+                placeholder="Đoạn văn ngắn bao gồm đường dẫn/link hoặc đính kèm hình ảnh minh hoạ (Chấp nhận các file ảnh, MS Word, MS Excel. Tối đa 5 file)"
+                required
+              ></textarea>
+              <div class="file-upload-area" id="achievementFileUploadAreaVolunteer">
+                <input 
+                  type="file" 
+                  id="achievementFileInputVolunteer" 
+                  name="achievementFiles" 
+                  accept="image/*,.doc,.docx,.xls,.xlsx"
+                  multiple
+                  style="display: none;"
+                />
+                <div class="upload-placeholder" id="achievementUploadPlaceholderVolunteer">
+                  <p>Đính kèm file minh họa (ảnh, Word, Excel)</p>
+                  <p class="upload-hint">Tối đa 5 file</p>
+                  <button type="button" class="btn-upload" id="btnUploadAchievementVolunteer">Chọn file</button>
+                </div>
+                <div class="file-preview-container" id="achievementFilePreviewContainerVolunteer" style="display: none;"></div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="form-actions-volunteer">
+            <button type="button" class="btn-cancel-volunteer" id="btnCancelVolunteer">Hủy</button>
+            <button type="submit" class="btn-submit-volunteer" id="btnSubmitVolunteer">Gửi đăng ký</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Volunteer Status Modal Overlay -->
+  <div class="volunteer-status-overlay" id="volunteerStatusOverlay">
+    <div class="volunteer-status-modal" id="volunteerStatusModal">
+      <div class="volunteer-status-header">
+        <h2>Trạng thái đơn đăng ký tình nguyện viên</h2>
+        <button class="volunteer-status-close-btn" id="volunteerStatusCloseBtn">✕</button>
+      </div>
+      
+      <div class="volunteer-status-body" id="volunteerStatusBody">
+        <div id="volunteerStatusLoading" class="volunteer-status-loading">
+          <div class="spinner"></div>
+          <p>Đang tải thông tin...</p>
+        </div>
+        
+        <div id="volunteerStatusError" class="volunteer-status-error" style="display: none;"></div>
+        
+        <div id="volunteerStatusContent" style="display: none;">
+          <!-- Status Badge -->
+          <div class="volunteer-status-section">
+            <div class="volunteer-status-badge" id="volunteerStatusBadge">
+              <span class="volunteer-status-icon"></span>
+              <span class="volunteer-status-text"></span>
+            </div>
+            <p class="volunteer-status-description" id="volunteerStatusDescription"></p>
+          </div>
+
+          <!-- Volunteer Details -->
+          <div class="volunteer-details-section">
+            <h3 class="volunteer-details-title">Thông tin đơn đăng ký</h3>
+            
+            <div class="volunteer-detail-grid">
+              <div class="volunteer-detail-item">
+                <label>Họ và tên:</label>
+                <div class="volunteer-detail-value" id="volunteerDetailFullName">-</div>
+              </div>
+              
+              <div class="volunteer-detail-item">
+                <label>Ngày tháng năm sinh:</label>
+                <div class="volunteer-detail-value" id="volunteerDetailDateOfBirth">-</div>
+              </div>
+              
+              <div class="volunteer-detail-item">
+                <label>Email:</label>
+                <div class="volunteer-detail-value" id="volunteerDetailEmail">-</div>
+              </div>
+              
+              <div class="volunteer-detail-item">
+                <label>Tài khoản mạng xã hội:</label>
+                <div class="volunteer-detail-value">
+                  <a href="#" id="volunteerDetailSocialMedia" target="_blank">-</a>
+                </div>
+              </div>
+              
+              <div class="volunteer-detail-item full-width">
+                <label>Địa chỉ thường trú:</label>
+                <div class="volunteer-detail-value" id="volunteerDetailAddress">-</div>
+              </div>
+              
+              <div class="volunteer-detail-item">
+                <label>Tên CLB/Đội/Nhóm:</label>
+                <div class="volunteer-detail-value" id="volunteerDetailClubName">-</div>
+              </div>
+              
+              <div class="volunteer-detail-item">
+                <label>Vai trò trong CLB/Đội/Nhóm:</label>
+                <div class="volunteer-detail-value" id="volunteerDetailClubRole">-</div>
+              </div>
+              
+              <div class="volunteer-detail-item full-width" id="volunteerDetailClubLogoSection" style="display: none;">
+                <label>Logo/Hình ảnh nhận diện:</label>
+                <div class="volunteer-detail-value">
+                  <img id="volunteerDetailClubLogo" src="" alt="Club Logo" class="volunteer-club-logo">
+                </div>
+              </div>
+              
+              <div class="volunteer-detail-item">
+                <label>Tổ chức trực thuộc/bảo trợ:</label>
+                <div class="volunteer-detail-value" id="volunteerDetailAffiliatedOrg">-</div>
+              </div>
+              
+              <div class="volunteer-detail-item full-width">
+                <label>Đường dẫn/link hoạt động:</label>
+                <div class="volunteer-detail-value">
+                  <a href="#" id="volunteerDetailActivityLinks" target="_blank">-</a>
+                </div>
+              </div>
+              
+              <div class="volunteer-detail-item full-width">
+                <label>Mô tả hoạt động:</label>
+                <div class="volunteer-detail-value" id="volunteerDetailActivityDescription">-</div>
+              </div>
+              
+              <div class="volunteer-detail-item full-width">
+                <label>Thành tích:</label>
+                <div class="volunteer-detail-value" id="volunteerDetailAchievements">-</div>
+              </div>
+              
+              <div class="volunteer-detail-item full-width" id="volunteerDetailFilesSection" style="display: none;">
+                <label>Files đính kèm:</label>
+                <div class="volunteer-files-list" id="volunteerDetailFilesList"></div>
+              </div>
+              
+              <div class="volunteer-detail-item">
+                <label>Ngày đăng ký:</label>
+                <div class="volunteer-detail-value" id="volunteerDetailRegisteredDate">-</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="volunteer-status-footer">
+        <button class="btn-close-volunteer-status" id="btnCloseVolunteerStatus">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mapbox JS -->
+  <script src="https://api.mapbox.com/mapbox-gl-js/v3.16.0/mapbox-gl.js"></script>
+
+  <!-- Custom JS -->
+  <script src="/trangchu/app.js"></script>
+</body>
+</html>
