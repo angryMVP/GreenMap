@@ -1,0 +1,8 @@
+# Python dependencies cho OTP Service
+# Cài đặt: pip install -r requirements.txt
+
+# Đọc biến môi trường từ file .env
+python-dotenv>=1.0.0
+
+# Không cần thêm dependencies khác vì smtplib, email.mime đã có sẵn trong Python standard library
+
